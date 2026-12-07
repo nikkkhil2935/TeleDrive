@@ -85,9 +85,17 @@ if (fs.existsSync(uploadsFile)) {
             const buffSize = end - begin;
             const buff = Buffer.alloc(buffSize);
             const fHandle = await fs_1.promises.open(filePath, "r");
-            await fHandle.read(buff, 0, buffSize, begin);
-            await fHandle.close();
-            return Buffer.from(buff);
+            try {
+                let offset = 0;
+                while (offset < buffSize) {
+                    const { bytesRead } = await fHandle.read(buff, offset, buffSize - offset, begin + offset);
+                    if (!bytesRead) throw new Error("Unexpected end of upload file");
+                    offset += bytesRead;
+                }
+                return buff;
+            } finally {
+                await fHandle.close();
+            }
         }
         return Buffer.alloc(0);
     }
