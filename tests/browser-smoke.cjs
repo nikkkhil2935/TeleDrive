@@ -14,7 +14,13 @@ const { chromium } = require('playwright');
     });
     const response = await page.goto('http://127.0.0.1:4173/', {waitUntil:'domcontentloaded'});
     assert.equal(response.status(),200);
-    await page.getByRole('heading', {name:'Your photos, in your own Telegram.'}).waitFor({state:'visible'});
+    try {
+      await page.getByRole('heading', {name:'Your photos, in your own Telegram.'}).waitFor({state:'visible',timeout:15000});
+    } catch (error) {
+      console.error('Browser startup errors:', errors);
+      console.error('Rendered body:', (await page.locator('body').innerText()).slice(0,2000));
+      throw error;
+    }
     await page.getByRole('button', {name:'Open Framely App',exact:true}).click();
     await page.locator('main').waitFor({state:'visible'});
     assert.deepEqual(errors,[]);
