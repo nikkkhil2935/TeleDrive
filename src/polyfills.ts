@@ -35,13 +35,8 @@ function applyBufferHasInstance(BufClass: any) {
   }
 }
 
-applyBufferHasInstance(Buffer);
-if (typeof window !== 'undefined' && (window as any).Buffer) {
-  applyBufferHasInstance((window as any).Buffer);
-}
-if (typeof globalThis !== 'undefined' && (globalThis as any).Buffer) {
-  applyBufferHasInstance((globalThis as any).Buffer);
-}
+const bufferClasses = new Set([Buffer, (globalThis as any).Buffer]);
+for (const buf of bufferClasses) applyBufferHasInstance(buf);
 
 /**
  * Polyfill 'base64url' encoding support on Buffer.prototype.toString.
@@ -60,12 +55,6 @@ function applyBase64UrlPatch(BufClass: any) {
   };
 }
 
-applyBase64UrlPatch(Buffer);
-if (typeof window !== 'undefined' && (window as any).Buffer) {
-  applyBase64UrlPatch((window as any).Buffer);
-}
-if (typeof globalThis !== 'undefined' && (globalThis as any).Buffer) {
-  applyBase64UrlPatch((globalThis as any).Buffer);
-}
+for (const buf of bufferClasses) applyBase64UrlPatch(buf);
 
 export { Buffer };
