@@ -21,7 +21,9 @@ function patchGramJsPlugin(): Plugin {
         if (data instanceof ArrayBuffer) {
             data = Buffer.from(data);
         } else {
-            data = Buffer.from(data.buffer || data, data.byteOffset || 0, data.byteLength || data.length);
+            data = data.buffer
+                ? Buffer.from(data.buffer, data.byteOffset ?? 0, data.byteLength ?? data.length)
+                : Buffer.from(data);
         }
     } else if (data && typeof data === "object") {
         try {
