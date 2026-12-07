@@ -6,7 +6,7 @@ const { chromium } = require('playwright');
   try {
     const page = await browser.newPage();
     const errors = [];
-    page.on('pageerror', error => errors.push(error.message));
+    page.on('pageerror', error => errors.push(error.stack || error.message));
     // No Telegram account or third-party network traffic is required for this test.
     await page.route('**/*', route => {
       const url = new URL(route.request().url());
