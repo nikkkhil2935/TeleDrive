@@ -14,7 +14,7 @@ jobs:
         with:
           node-version: '22'
       - run: npm ci
-      - run: node --test tests/upload-file-read.test.cjs
+      - run: node --test tests/upload-file-read.test.cjs tests/serialize-view.test.cjs
       - run: npm test
       - run: npm run build
       - run: npm audit --audit-level=low
