@@ -102,6 +102,8 @@ function patchGramJsPlugin(): Plugin {
 }
 
 export default defineConfig({
+  // Older browser process polyfills can omit env; replace this public build constant only.
+  define: { 'process.env.NODE_ENV': JSON.stringify(process.env.NODE_ENV || 'production') },
   plugins: [
     patchGramJsPlugin(),
     react(),
