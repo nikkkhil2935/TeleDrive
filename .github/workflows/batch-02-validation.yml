@@ -1,0 +1,29 @@
+name: Storage patch and dependency validation
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: node --test tests/upload-file-read.test.cjs tests/serialize-view.test.cjs
+      - run: npm test
+      - run: npm run build -- --sourcemap
+      - run: npm audit --audit-level=low
+      - name: Install isolated browser test runner
+        run: |
+          npm install --prefix "$RUNNER_TEMP/browser-test" --no-save --ignore-scripts playwright
+          "$RUNNER_TEMP/browser-test/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Test built browser application
+        run: |
+          npm run preview -- --host 127.0.0.1 --port 4173 > "$RUNNER_TEMP/preview.log" 2>&1 &
+          for i in $(seq 1 30); do curl --fail --silent http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
+          NODE_PATH="$RUNNER_TEMP/browser-test/node_modules" node tests/browser-smoke.cjs

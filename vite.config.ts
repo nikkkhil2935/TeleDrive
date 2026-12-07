@@ -21,7 +21,9 @@ function patchGramJsPlugin(): Plugin {
         if (data instanceof ArrayBuffer) {
             data = Buffer.from(data);
         } else {
-            data = Buffer.from(data.buffer || data, data.byteOffset || 0, data.byteLength || data.length);
+            data = data.buffer
+                ? Buffer.from(data.buffer, data.byteOffset ?? 0, data.byteLength ?? data.length)
+                : Buffer.from(data);
         }
     } else if (data && typeof data === "object") {
         try {
@@ -100,6 +102,8 @@ function patchGramJsPlugin(): Plugin {
 }
 
 export default defineConfig({
+  // Older browser process polyfills can omit env; replace this public build constant only.
+  define: { 'process.env.NODE_ENV': JSON.stringify(process.env.NODE_ENV || 'production') },
   plugins: [
     patchGramJsPlugin(),
     react(),

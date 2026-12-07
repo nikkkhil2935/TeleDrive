@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { Header } from './components/Header';
 import { Sidebar } from './components/Sidebar';
 import { BottomNav } from './components/BottomNav';
@@ -23,27 +23,9 @@ import { SettingsModal } from './components/SettingsModal';
 import { VaultUnlockModal } from './components/VaultUnlockModal';
 import { LandingPage } from './components/LandingPage';
 import { useApp } from './context/AppContext';
-import { db } from './db';
-
-// Cleans up any leftover mock/placeholder demo photos so user starts with a clean slate
-async function purgePlaceholderMedia() {
-  try {
-    const demoItems = await db.media.where('libraryId').equals('2093810291').toArray();
-    if (demoItems.length > 0) {
-      await db.media.bulkDelete(demoItems.map(m => m.messageId));
-      console.info('[Database] Purged legacy placeholder demo media.');
-    }
-  } catch (err) {
-    console.warn('Cleanup demo media skipped:', err);
-  }
-}
 
 export const App: React.FC = () => {
   const { activeTab, isLandingOpen } = useApp();
-
-  useEffect(() => {
-    purgePlaceholderMedia();
-  }, []);
 
   if (isLandingOpen) {
     return (

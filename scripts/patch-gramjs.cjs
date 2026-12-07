@@ -15,7 +15,9 @@ if (fs.existsSync(targetFile)) {
         if (data instanceof ArrayBuffer) {
             data = Buffer.from(data);
         } else {
-            data = Buffer.from(data.buffer || data, data.byteOffset || 0, data.byteLength || data.length);
+            data = data.buffer
+                ? Buffer.from(data.buffer, data.byteOffset ?? 0, data.byteLength ?? data.length)
+                : Buffer.from(data);
         }
     } else if (data && typeof data === "object") {
         try {
@@ -85,9 +87,17 @@ if (fs.existsSync(uploadsFile)) {
             const buffSize = end - begin;
             const buff = Buffer.alloc(buffSize);
             const fHandle = await fs_1.promises.open(filePath, "r");
-            await fHandle.read(buff, 0, buffSize, begin);
-            await fHandle.close();
-            return Buffer.from(buff);
+            try {
+                let offset = 0;
+                while (offset < buffSize) {
+                    const { bytesRead } = await fHandle.read(buff, offset, buffSize - offset, begin + offset);
+                    if (!bytesRead) throw new Error("Unexpected end of upload file");
+                    offset += bytesRead;
+                }
+                return buff;
+            } finally {
+                await fHandle.close();
+            }
         }
         return Buffer.alloc(0);
     }
